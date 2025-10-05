@@ -56,10 +56,6 @@ class _HomeScreenState extends State<BottomNavigation> {
             label: "Report Issue",
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications_none_outlined, color: Colors.black),
-            label: "Notification",
-          ),
-          BottomNavigationBarItem(
             icon: Icon(Icons.account_circle_outlined, color: Colors.black),
             label: "Profile",
           ),
