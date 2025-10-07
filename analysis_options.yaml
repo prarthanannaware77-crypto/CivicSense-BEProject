@@ -5,3 +5,5 @@ analyzer:
     await_only_futures: ignore
     file_names: ignore
     unnecessary_string_interpolations: ignore
+    deprecated_member_use: ignore
+    sized_box_for_whitespace: ignore

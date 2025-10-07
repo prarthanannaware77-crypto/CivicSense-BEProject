@@ -1,63 +1,81 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:super_x/View/Dashboard_Module/Add_New_Issue_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/Home_Screen.dart';
-import 'package:super_x/View/Dashboard_Module/Services_Screen.dart';
-import 'package:super_x/View/Dashboard_Module/notification_Screen.dart';
+import 'package:super_x/View/Dashboard_Module/community_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/profile_Screen.dart';
 
-class BottomNavigation extends StatefulWidget {
-  const BottomNavigation({super.key});
-
+class FloatingBottomNavigation extends StatefulWidget {
+  const FloatingBottomNavigation({super.key});
   @override
-  State<BottomNavigation> createState() => _HomeScreenState();
+  State createState() => _FloatingBottomNavigationState();
 }
 
-class _HomeScreenState extends State<BottomNavigation> {
-  int bottomTabSelectIndex = 0;
-  List<Widget> bottomContent = [
-    HomeScreen1(),
-    ServicesScreen(),
-    AddnewissueScreen(),
-    NotificationScreen(),
+class _FloatingBottomNavigationState extends State<FloatingBottomNavigation> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    HomeScreen(),
+    CommunityScreen(),
+    ReportScreen(),
     ProfileScreen(),
   ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: bottomContent[bottomTabSelectIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: bottomTabSelectIndex,
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.black,
-        selectedLabelStyle: GoogleFonts.poppins(
-          color: Colors.black,
-          fontWeight: FontWeight.w600,
-          fontSize: 11,
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomAppBar(
+        color: Colors.white,
+        notchMargin: 8,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildTabItem(icon: Icons.home, index: 0, label: 'Home'),
+              _buildTabItem(icon: Icons.group, index: 1, label: 'Community'),
+              _buildTabItem(
+                icon: Icons.add_circle_outline_rounded,
+                index: 2,
+                label: 'Add Isuee',
+              ),
+              _buildTabItem(icon: Icons.person, index: 3, label: 'Profile'),
+            ],
+          ),
         ),
-        type: BottomNavigationBarType.shifting,
-        onTap: (index) {
-          bottomTabSelectIndex = index;
-          setState(() {});
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined, color: Colors.black),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined, color: Colors.black),
-            label: "My Issues",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.add_circle_outline_rounded, color: Colors.black),
-            label: "Report Issue",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.account_circle_outlined, color: Colors.black),
-            label: "Profile",
+      ),
+    );
+  }
+
+  Widget _buildTabItem({
+    required IconData icon,
+    required int index,
+    required String label,
+  }) {
+    Color color =
+        _selectedIndex == index
+            ? const Color.fromARGB(255, 27, 99, 158)
+            : Colors.grey;
+    return InkWell(
+      onTap: () => _onItemTapped(index),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

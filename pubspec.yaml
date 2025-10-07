@@ -19,6 +19,12 @@ dependencies:
   google_sign_in: ^7.2.0
   smooth_page_indicator: ^1.2.1
   flutter_svg: ^2.2.1
+  ionicons: ^0.2.2
+  curved_navigation_bar: ^1.0.3
+  intl: ^0.20.2
+  font_awesome_flutter: ^10.9.1
+  geolocator: ^9.0.2
+  cached_network_image: ^3.2.3
 
 dev_dependencies:
   flutter_test:
@@ -44,3 +50,7 @@ flutter:
     - assets/Images/hand-drawn-flat-design-people-waving-illustration_23-2149216033-removebg-preview.png
     - assets/Images/protest-against-racism_23-2148580498-removebg-preview.png
     - assets/Images/sliderimage.png
+    - assets/Lottie_Animation/No Data found.json
+    - assets/Lottie_Animation/Notification Bell.json
+    - assets/Lottie_Animation/Forgot Password.json
+    - assets/Lottie_Animation/no data found (1).json

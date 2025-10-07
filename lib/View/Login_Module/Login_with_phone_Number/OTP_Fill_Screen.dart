@@ -2,8 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:super_x/Custom_Wdgets/Show_Snckbar.dart';
-import 'package:super_x/View/Dashboard_Module/Bottom_Navigation.dart'
-    show BottomNavigation;
+import 'package:super_x/View/Dashboard_Module/Bottom_Navigation.dart';
 
 class OtpFillScreen extends StatefulWidget {
   final String getotp;
@@ -149,7 +148,7 @@ class _OtpFillScreenState extends State<OtpFillScreen> {
                               return Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
                                   builder: (context) {
-                                    return BottomNavigation();
+                                    return FloatingBottomNavigation();
                                   },
                                 ),
                                 (route) {

@@ -19,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _isVisible = true;
+  bool isloder = false;
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -29,6 +30,104 @@ class _LoginScreenState extends State<LoginScreen> {
   void clearController() {
     _emailController.clear();
     _passwordController.clear();
+  }
+
+  void userlogin() async {
+    isloder = true;
+    if (_emailController.text.trim().isNotEmpty &&
+        _passwordController.text.trim().isNotEmpty) {
+      try {
+        UserCredential userCredential = await _firebaseAuth
+            .signInWithEmailAndPassword(
+              email: _emailController.text.trim(),
+              password: _passwordController.text.trim(),
+            );
+        log(userCredential.toString());
+        ShowSnckbar().showSnackBar(
+          context,
+          "Login Successfully",
+          bgcolor: Colors.green,
+        );
+        Map<String, dynamic> login = {
+          "userEmail": _emailController.text,
+          "userID": userCredential.user!.uid,
+          "isLoggedin": true,
+        };
+        LoginController().setUserData(login);
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder(
+            pageBuilder:
+                (context, animation, secondaryAnimation) =>
+                    FloatingBottomNavigation(),
+            transitionsBuilder: (
+              context,
+              animation,
+              secondaryAnimation,
+              child,
+            ) {
+              const begin = Offset(1.0, 0.0);
+              const end = Offset.zero;
+              const curve = Curves.ease;
+              var tween = Tween(
+                begin: begin,
+                end: end,
+              ).chain(CurveTween(curve: curve));
+              return SlideTransition(
+                position: animation.drive(tween),
+                child: child,
+              );
+            },
+          ),
+        );
+      } on FirebaseAuthException catch (error) {
+        if (error.code == "wrong-password") {
+          ShowSnckbar().showSnackBar(
+            context,
+            "Wrong Password",
+            bgcolor: Colors.red,
+          );
+        } else if (error.code == "user-not-found") {
+          ShowSnckbar().showSnackBar(
+            context,
+            "User not found",
+            bgcolor: Colors.red,
+          );
+        } else if (error.code.toString() == "invalid-email") {
+          ShowSnckbar().showSnackBar(
+            context,
+            "The email address is badly formatted.",
+            bgcolor: Colors.red,
+          );
+        } else if (error.code.toString() == "invalid-credential") {
+          ShowSnckbar().showSnackBar(
+            context,
+            "Invalid Credentials User not registred",
+            bgcolor: Colors.red,
+          );
+        } else {
+          ShowSnckbar().showSnackBar(
+            context,
+            "Something went wrong",
+            bgcolor: Colors.red,
+          );
+        }
+      } finally {
+        setState(() {
+          isloder = false;
+          clearController();
+        });
+      }
+    } else {
+      ShowSnckbar().showSnackBar(
+        context,
+        "All fields are required",
+        bgcolor: Colors.red,
+      );
+      setState(() {
+        isloder = false;
+        clearController();
+      });
+    }
   }
 
   @override
@@ -209,76 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25),
                 child: GestureDetector(
                   onTap: () async {
-                    if (_emailController.text.trim().isNotEmpty &&
-                        _passwordController.text.trim().isNotEmpty) {
-                      try {
-                        UserCredential userCredential = await _firebaseAuth
-                            .signInWithEmailAndPassword(
-                              email: _emailController.text.trim(),
-                              password: _passwordController.text.trim(),
-                            );
-                        log(userCredential.toString());
-                        ShowSnckbar().showSnackBar(
-                          context,
-                          "Login Successfully",
-                          bgcolor: Colors.green,
-                        );
-                        Map<String, dynamic> login = {
-                          "userEmail": _emailController.text,
-                          "userID": userCredential.user!.uid,
-                          "isLoggedin": true,
-                        };
-                        LoginController().setUserData(login);
-                        clearController();
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => BottomNavigation(),
-                          ),
-                          (route) => false,
-                        );
-                      } on FirebaseAuthException catch (error) {
-                        if (error.code == "wrong-password") {
-                          ShowSnckbar().showSnackBar(
-                            context,
-                            "Wrong Password",
-                            bgcolor: Colors.red,
-                          );
-                        } else if (error.code == "user-not-found") {
-                          ShowSnckbar().showSnackBar(
-                            context,
-                            "User not found",
-                            bgcolor: Colors.red,
-                          );
-                        } else if (error.code.toString() == "invalid-email") {
-                          ShowSnckbar().showSnackBar(
-                            context,
-                            "The email address is badly formatted.",
-                            bgcolor: Colors.red,
-                          );
-                        } else if (error.code.toString() ==
-                            "invalid-credential") {
-                          ShowSnckbar().showSnackBar(
-                            context,
-                            "Invalid Credentials",
-                            bgcolor: Colors.red,
-                          );
-                        } else {
-                          ShowSnckbar().showSnackBar(
-                            context,
-                            "Something went wrong",
-                            bgcolor: Colors.red,
-                          );
-                        }
-                      }
-                    } else {
-                      ShowSnckbar().showSnackBar(
-                        context,
-                        "All fields are required",
-                        bgcolor: Colors.red,
-                      );
-                    }
-                    clearController();
+                    userlogin();
                     setState(() {});
                   },
                   child: Container(
@@ -299,14 +329,37 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    child: Text(
-                      "Sign In",
-                      style: GoogleFonts.poppins(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child:
+                        isloder
+                            ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Text(
+                                  "Sign In...",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            )
+                            : Text(
+                              "Sign In",
+                              style: GoogleFonts.poppins(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
                   ),
                 ),
               ),
@@ -316,10 +369,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25),
                 child: GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                      context,
+                    Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => const SignUpScreen(),
+                        builder: (context) {
+                          return SignUpScreen();
+                        },
                       ),
                     );
                   },

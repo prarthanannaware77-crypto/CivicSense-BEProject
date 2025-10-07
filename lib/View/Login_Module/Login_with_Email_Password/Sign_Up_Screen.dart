@@ -449,13 +449,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                 padding: const EdgeInsets.only(right: 20, top: 28, left: 20),
                 child: GestureDetector(
                   onTap: () async {
-                    if (isLoading) {
-                      isLoading = false;
-                    } else {
-                      isLoading = true;
-                    }
                     signinuuser();
-
                     setState(() {});
                   },
                   child: Container(
@@ -492,7 +486,7 @@ class _SignUpScreenState extends State<SignUpScreen>
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  "Creating...",
+                                  "Creating...Account",
                                   style: GoogleFonts.poppins(
                                     fontSize: 16,
                                     color: Colors.white,
