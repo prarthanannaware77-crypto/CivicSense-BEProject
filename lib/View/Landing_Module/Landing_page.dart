@@ -209,7 +209,7 @@ class _LandingPageState extends State<LandingPage> {
                               child: child,
                             );
                           },
-                          transitionDuration: const Duration(milliseconds: 300),
+                          transitionDuration: const Duration(milliseconds: 400),
                         ),
                       );
                     },
