@@ -48,10 +48,12 @@ class _LandingPageState extends State<LandingPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return LoginScreen();
+                    PageRouteBuilder(
+                      pageBuilder: (_, __, ___) => const LoginScreen(),
+                      transitionsBuilder: (_, animation, __, child) {
+                        return FadeTransition(opacity: animation, child: child);
                       },
+                      transitionDuration: const Duration(milliseconds: 300),
                     ),
                   );
                 },
@@ -94,10 +96,12 @@ class _LandingPageState extends State<LandingPage> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return LoginWithPhone();
+                    PageRouteBuilder(
+                      pageBuilder: (_, __, ___) => const LoginWithPhone(),
+                      transitionsBuilder: (_, animation, __, child) {
+                        return FadeTransition(opacity: animation, child: child);
                       },
+                      transitionDuration: const Duration(milliseconds: 300),
                     ),
                   );
                 },
@@ -197,10 +201,15 @@ class _LandingPageState extends State<LandingPage> {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return SignUpScreen();
+                        PageRouteBuilder(
+                          pageBuilder: (_, __, ___) => const SignUpScreen(),
+                          transitionsBuilder: (_, animation, __, child) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
                           },
+                          transitionDuration: const Duration(milliseconds: 300),
                         ),
                       );
                     },

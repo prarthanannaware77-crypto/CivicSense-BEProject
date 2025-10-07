@@ -15,9 +15,9 @@ class _FloatingBottomNavigationState extends State<FloatingBottomNavigation> {
 
   final List<Widget> _pages = [
     HomeScreen(),
-    CommunityScreen(),
-    ReportScreen(),
-    ProfileScreen(),
+    CommunityPage(),
+    ReportScreen(isarrowback: false),
+    ProfileScreen(isarrowback: false),
   ];
 
   void _onItemTapped(int index) {
@@ -38,8 +38,12 @@ class _FloatingBottomNavigationState extends State<FloatingBottomNavigation> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildTabItem(icon: Icons.home, index: 0, label: 'Home'),
-              _buildTabItem(icon: Icons.group, index: 1, label: 'Community'),
+              _buildTabItem(icon: Icons.home_rounded, index: 0, label: 'Home'),
+              _buildTabItem(
+                icon: Icons.group,
+                index: 1,
+                label: 'Community Post',
+              ),
               _buildTabItem(
                 icon: Icons.add_circle_outline_rounded,
                 index: 2,

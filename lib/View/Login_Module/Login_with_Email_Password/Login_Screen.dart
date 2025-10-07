@@ -54,29 +54,14 @@ class _LoginScreenState extends State<LoginScreen> {
           "isLoggedin": true,
         };
         LoginController().setUserData(login);
-        Navigator.of(context).pushReplacement(
+        Navigator.pushReplacement(
+          context,
           PageRouteBuilder(
-            pageBuilder:
-                (context, animation, secondaryAnimation) =>
-                    FloatingBottomNavigation(),
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) {
-              const begin = Offset(1.0, 0.0);
-              const end = Offset.zero;
-              const curve = Curves.ease;
-              var tween = Tween(
-                begin: begin,
-                end: end,
-              ).chain(CurveTween(curve: curve));
-              return SlideTransition(
-                position: animation.drive(tween),
-                child: child,
-              );
+            pageBuilder: (_, __, ___) => const FloatingBottomNavigation(),
+            transitionsBuilder: (_, animation, __, child) {
+              return FadeTransition(opacity: animation, child: child);
             },
+            transitionDuration: const Duration(milliseconds: 300),
           ),
         );
       } on FirebaseAuthException catch (error) {
@@ -285,11 +270,18 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
                     onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) {
-                            return ForgotPasswordScreen();
+                      Navigator.push(
+                        context,
+                        PageRouteBuilder(
+                          pageBuilder:
+                              (_, __, ___) => const ForgotPasswordScreen(),
+                          transitionsBuilder: (_, animation, __, child) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
                           },
+                          transitionDuration: const Duration(milliseconds: 300),
                         ),
                       );
                     },
@@ -369,11 +361,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 25),
                 child: GestureDetector(
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return SignUpScreen();
+                    Navigator.push(
+                      context,
+                      PageRouteBuilder(
+                        pageBuilder: (_, __, ___) => const SignUpScreen(),
+                        transitionsBuilder: (_, animation, __, child) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          );
                         },
+                        transitionDuration: const Duration(milliseconds: 300),
                       ),
                     );
                   },

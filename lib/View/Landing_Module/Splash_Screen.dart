@@ -49,46 +49,27 @@ class _SplashScreenState extends State<SplashScreen>
     await loginController.getUserData();
     log("${loginController.getUserData()}");
     if (loginController.isLoggedin) {
-      Navigator.of(context).pushReplacement(
+      Navigator.pushReplacement(
+        context,
         PageRouteBuilder(
-          pageBuilder:
-              (context, animation, secondaryAnimation) =>
-                  FloatingBottomNavigation(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            const begin = Offset(1.0, 0.0);
-            const end = Offset.zero;
-            const curve = Curves.ease;
-            var tween = Tween(
-              begin: begin,
-              end: end,
-            ).chain(CurveTween(curve: curve));
-            return SlideTransition(
-              position: animation.drive(tween),
-              child: child,
-            );
+          pageBuilder: (_, __, ___) => const FloatingBottomNavigation(),
+          transitionsBuilder: (_, animation, __, child) {
+            return FadeTransition(opacity: animation, child: child);
           },
+          transitionDuration: const Duration(milliseconds: 800),
         ),
       );
 
       log("${loginController.isLoggedin}");
     } else {
-      Navigator.of(context).pushReplacement(
+      Navigator.pushReplacement(
+        context,
         PageRouteBuilder(
-          pageBuilder:
-              (context, animation, secondaryAnimation) => OnboardingScreen(),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            const begin = Offset(1.0, 0.0);
-            const end = Offset.zero;
-            const curve = Curves.ease;
-            var tween = Tween(
-              begin: begin,
-              end: end,
-            ).chain(CurveTween(curve: curve));
-            return SlideTransition(
-              position: animation.drive(tween),
-              child: child,
-            );
+          pageBuilder: (_, __, ___) => const OnboardingScreen(),
+          transitionsBuilder: (_, animation, __, child) {
+            return FadeTransition(opacity: animation, child: child);
           },
+          transitionDuration: const Duration(milliseconds: 800),
         ),
       );
       log("${loginController.isLoggedin}");

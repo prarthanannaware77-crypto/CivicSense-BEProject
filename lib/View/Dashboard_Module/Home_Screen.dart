@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
 import 'package:super_x/View/Dashboard_Module/Add_New_Issue_Screen.dart';
+import 'package:super_x/View/Dashboard_Module/chat_Bot_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/issue_near_me_screen.dart';
 import 'package:super_x/View/Dashboard_Module/my_issue_Screen.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:super_x/View/Dashboard_Module/profile_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/resently_added_issue_details.dart';
 
@@ -15,635 +15,542 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   bool isLoading = true;
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+
+  List<Map<String, String>> recentlyAddedIssues = [
+    {
+      "title": "Pothole on Main Street",
+      "image":
+          "https://images.hindustantimes.com/rf/image_size_640x362/HT/p1/2015/06/19/Incoming/Pictures/1360745_Wallpaper2.jpg",
+      "description":
+          "Large pothole causing issues for vehiclesLarge pothole causing issues for vehiclesLarge pothole causing issues for vehiclesLarge pothole causing issues for vehiclesLarge pothole causing issues for vehiclesLarge pothole causing issues for vehiclesLarge pothole causing issues for vehicles.",
+      "date": "2025-10-01",
+      "Location": "Pune, Maharashtra",
+    },
+    {
+      "title": "Broken Street Light",
+      "image":
+          "https://images.hindustantimes.com/rf/image_size_640x362/HT/p1/2015/06/19/Incoming/Pictures/1360745_Wallpaper2.jpg",
+      "description": "Street light not functioning near park area.",
+      "date": "2025-10-03",
+      "Location": "Mumbai",
+    },
+    {
+      "title": "Overflowing Garbage Bin",
+      "image":
+          "https://images.hindustantimes.com/rf/image_size_640x362/HT/p1/2015/06/19/Incoming/Pictures/1360745_Wallpaper2.jpg",
+      "description": "Garbage not collected for the last 3 days.",
+      "date": "2025-10-05",
+      "Location": "Nagpur",
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 800), () {
-      setState(() {
-        isLoading = false;
-      });
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _fadeAnimation = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    Future.delayed(Duration(milliseconds: 0), () {
+      setState(() => isLoading = false);
+      _controller.forward();
     });
   }
 
-  List<Map> recentlyAddedIssues = [
-    {
-      "title": "Pothole on Main Street",
-      "description": "Large pothole causing issues for vehicles.",
-      "date": "2025-10-01",
-      "Location": "pune kqjwjdb kdjq kahcg bdabc ",
-    },
-    {
-      "title": "Broken Street Light near Park",
-      "description":
-          "Street light not functioning since last week.light not functioning  ",
-      "date": "2025-10-03",
-      "Location": "Mumbai",
-    },
-    // {
-    //   "title": "Water leakage on 5th Avenue",
-    //   "description": "Water pipe leaking after recent rains.",
-    //   "date": "2025-10-05",
-    // },
-    // {
-    //   "title": "Garbage not collected in Area 4",
-    //   "description": "Garbage heaps accumulating, causing bad smell.",
-    //   "date": "2025-10-06",
-    // },
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body:
-            isLoading
-                ? Center(child: CircularProgressIndicator())
-                : SingleChildScrollView(
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget buildCivicCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required List<Color> colors,
+    required VoidCallback onTap,
+  }) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 1200),
+          curve: Curves.easeIn,
+          height: 110,
+          width: 170,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(colors: colors),
+            boxShadow: [
+              BoxShadow(
+                color: colors.last.withOpacity(0.5),
+                blurRadius: 10,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 15),
+                child: Icon(icon, color: Colors.white, size: 30),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 20, left: 15),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: 30),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return ProfileScreen();
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 50,
-                                    width: 50,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Colors.amber,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 10),
-                                Text(
-                                  "Hii, Shivam",
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            FaIcon(
-                              FontAwesomeIcons.message,
-                              size: 20,
-                              color: Colors.black,
-                              shadows: [],
-                            ),
-                          ],
+                      Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
                         ),
                       ),
-                      SizedBox(height: 35),
-                      Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return ReportScreen();
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 100,
-                                    width: 170,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 5,
-                                          offset: Offset(0, 3),
-                                        ),
-                                      ],
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.green.shade50,
-                                          Colors.green.shade100,
-                                        ],
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 15,
-                                          ),
-                                          child: Icon(
-                                            Icons.report,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 20,
-                                              left: 15,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  "Report Issue",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Raise problem \nquikly",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 10),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return IssueNearMeScreen();
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 100,
-                                    width: 170,
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 5,
-                                          offset: Offset(0, 3),
-                                        ),
-                                      ],
-                                      borderRadius: BorderRadius.circular(20),
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.blue.shade50,
-                                          Colors.blue.shade100,
-                                        ],
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 15,
-                                          ),
-                                          child: Icon(
-                                            Icons.location_searching,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 20,
-                                              left: 15,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  "Issues near me",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Check local problems",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return MyIssueTrackingBody();
-                                        },
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 100,
-                                    width: 170,
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 5,
-                                          offset: Offset(0, 3),
-                                        ),
-                                      ],
-                                      borderRadius: BorderRadius.circular(20),
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.pink.shade50,
-                                          Colors.pink.shade100,
-                                        ],
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 15,
-                                          ),
-                                          child: Icon(
-                                            Icons.folder_open,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 20,
-                                              left: 15,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  "My Complaints",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Track your\n reports",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 10),
-                                GestureDetector(
-                                  onTap: () {},
-                                  child: Container(
-                                    height: 100,
-                                    width: 170,
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 5,
-                                          offset: Offset(0, 3),
-                                        ),
-                                      ],
-                                      borderRadius: BorderRadius.circular(20),
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.orange.shade50,
-                                          Colors.orange.shade100,
-                                        ],
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 15,
-                                          ),
-                                          child: Icon(
-                                            Icons.library_books,
-                                            color: Colors.black54,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              top: 20,
-                                              left: 15,
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  "Alerts & News",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w700,
-                                                    fontSize: 15,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Stay update \nalways",
-                                                  style: GoogleFonts.roboto(
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 13,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: 20,
-                          right: 20,
-                          top: 20,
+                      Text(
+                        subtitle,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 12,
                         ),
-                        child: Divider(),
-                      ),
-                      SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          children: [
-                            Text(
-                              "Recently Added Issue",
-                              style: GoogleFonts.roboto(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 10),
-                      SizedBox(height: 10),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 50),
-                        child:
-                            recentlyAddedIssues.isEmpty
-                                ? Padding(
-                                  padding: const EdgeInsets.all(15.0),
-                                  child: Container(
-                                    height: 350,
-                                    width: double.infinity,
-                                    child: Lottie.asset(
-                                      "assets/Lottie_Animation/no data found (1).json",
-                                    ),
-                                  ),
-                                )
-                                : Container(
-                                  height: 350,
-                                  width: double.infinity,
-                                  margin: EdgeInsets.all(20),
-                                  child: ListView.builder(
-                                    physics: BouncingScrollPhysics(),
-                                    scrollDirection: Axis.horizontal,
-                                    shrinkWrap: true,
-                                    itemCount: recentlyAddedIssues.length,
-                                    itemBuilder: (context, index) {
-                                      return Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) {
-                                                  return ResentlyAddedIssueDetails();
-                                                },
-                                              ),
-                                            );
-                                          },
-                                          child: Container(
-                                            height: 200,
-                                            width: 330,
-                                            margin: EdgeInsets.only(bottom: 10),
-                                            padding: EdgeInsets.all(12),
-                                            decoration: BoxDecoration(
-                                              color: Colors.grey.shade100,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black26,
-                                                  blurRadius: 4,
-                                                  offset: Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                Container(
-                                                  height: 170,
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                    image: DecorationImage(
-                                                      image: NetworkImage(
-                                                        "https://media.istockphoto.com/id/484340176/photo/rocks.jpg?s=612x612&w=0&k=20&c=vW82IjL94OvpFAUC4XjHGNV7pGmK4d5UYBiofJYo-bo=",
-                                                      ),
-                                                      fit: BoxFit.cover,
-                                                    ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          30,
-                                                        ),
-                                                  ),
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        left: 15,
-                                                        top: 10,
-                                                      ),
-                                                  child: Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          recentlyAddedIssues[index]['title'],
-                                                          style:
-                                                              GoogleFonts.roboto(
-                                                                color:
-                                                                    Colors
-                                                                        .black,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 18,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        left: 15,
-                                                        top: 3,
-                                                      ),
-                                                  child: Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          recentlyAddedIssues[index]['description'],
-                                                          style:
-                                                              GoogleFonts.roboto(
-                                                                color:
-                                                                    Colors
-                                                                        .black,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w300,
-                                                                fontSize: 14,
-                                                              ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          left: 15,
-                                                          top: 3,
-                                                          right: 15,
-                                                        ),
-                                                    child: Column(
-                                                      children: [
-                                                        SizedBox(height: 5),
-                                                        Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                          children: [
-                                                            Expanded(
-                                                              child: Text(
-                                                                recentlyAddedIssues[index]['date'],
-                                                                style: GoogleFonts.roboto(
-                                                                  color:
-                                                                      Colors
-                                                                          .black,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w300,
-                                                                  fontSize: 14,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        SizedBox(height: 3),
-                                                        Row(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            Text(
-                                                              recentlyAddedIssues[index]['Location'],
-                                                              style: GoogleFonts.roboto(
-                                                                color:
-                                                                    Colors
-                                                                        .black,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w300,
-                                                                fontSize: 14,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
                       ),
                     ],
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _fadeAnimation,
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              Container(
+                height: 200,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.blue.shade400, Colors.green.shade300],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(40),
+                    bottomRight: Radius.circular(40),
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) => ProfileScreen(isarrowback: true),
+                                  ),
+                                );
+                              },
+                              child: const CircleAvatar(
+                                radius: 30,
+                                backgroundColor: Colors.white,
+                                child: Icon(Icons.person, color: Colors.blue),
+                              ),
+                            ),
+                            const SizedBox(width: 15),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SizedBox(height: 50),
+                                Text(
+                                  "Hi, Shivam 👋",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  "Let's make our city better!",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white70,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              // 🔹 Awareness Banner
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          blurRadius: 2,
+                          color: Colors.black,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: Image.asset(
+                      "assets/Images/Civic-Engagement--removebg-preview.png",
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    buildCivicCard(
+                      title: "Report Issue",
+                      subtitle: "Raise problems quickly",
+                      icon: Icons.report_problem_rounded,
+                      colors: [
+                        Colors.orange.shade400,
+                        Colors.redAccent.shade200,
+                      ],
+                      onTap:
+                          () => Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder:
+                                  (_, __, ___) =>
+                                      ReportScreen(isarrowback: true),
+                              transitionsBuilder: (_, animation, __, child) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                );
+                              },
+                              transitionDuration: const Duration(
+                                milliseconds: 500,
+                              ),
+                            ),
+                          ),
+                    ),
+                    buildCivicCard(
+                      title: "Nearby Issues",
+                      subtitle: "See local problems",
+                      icon: Icons.location_on_outlined,
+                      colors: [
+                        Colors.blue.shade400,
+                        Colors.blueAccent.shade200,
+                      ],
+                      onTap:
+                          () => Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder:
+                                  (_, __, ___) => const IssueNearMeScreen(),
+                              transitionsBuilder: (_, animation, __, child) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                );
+                              },
+                              transitionDuration: const Duration(
+                                milliseconds: 600,
+                              ),
+                            ),
+                          ),
+                    ),
+                    buildCivicCard(
+                      title: "My Reports",
+                      subtitle: "Track your complaints",
+                      icon: Icons.folder_open_rounded,
+                      colors: [
+                        Colors.purple.shade400,
+                        Colors.pinkAccent.shade200,
+                      ],
+                      onTap:
+                          () => Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder:
+                                  (_, __, ___) => const MyIssueTrackingBody(),
+                              transitionsBuilder: (_, animation, __, child) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                );
+                              },
+                              transitionDuration: const Duration(
+                                milliseconds: 600,
+                              ),
+                            ),
+                          ),
+                    ),
+                    buildCivicCard(
+                      title: "Civic Alerts & News",
+                      subtitle: "Stay updated",
+                      icon: Icons.notifications_active_rounded,
+                      colors: [
+                        Colors.teal.shade400,
+                        Colors.greenAccent.shade400,
+                      ],
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 25),
+              Divider(thickness: 0.8, color: Colors.grey.shade300),
+              const SizedBox(height: 15),
+
+              // 🔹 Recently Added Issues
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Recently Added Issues",
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 10),
+              recentlyAddedIssues.isEmpty
+                  ? Lottie.asset(
+                    "assets/Lottie_Animation/no data found (1).json",
+                    height: 250,
+                  )
+                  : SizedBox(
+                    height: 380,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: recentlyAddedIssues.length,
+                      itemBuilder: (context, index) {
+                        final issue = recentlyAddedIssues[index];
+                        return GestureDetector(
+                          onTap:
+                              () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => IssueDetailPage(issue: issue),
+                                ),
+                              ),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 500),
+                            margin: const EdgeInsets.all(12),
+                            width: 320,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Colors.white, Colors.grey.shade100],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(20),
+                                    topRight: Radius.circular(20),
+                                  ),
+                                  child: Image.network(
+                                    issue['image'] ?? "",
+                                    height: 180,
+                                    width: double.infinity,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        issue['title'] ?? "",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        maxLines: 2,
+                                        issue['description'] ?? "",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            issue['date'] ?? "",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 13,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
+                                          Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.location_pin,
+                                                size: 16,
+                                                color: Colors.redAccent,
+                                              ),
+                                              const SizedBox(width: 3),
+                                              Text(
+                                                issue['Location'] ?? "",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 13,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.only(left: 15, right: 15),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 20),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.shade400,
+                        blurRadius: 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildStatusItem("Reported", "12", Colors.orange),
+                      _buildStatusItem("Resolved", "8", Colors.green),
+                      _buildStatusItem("Pending", "4", Colors.red),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              PageRouteBuilder(
+                pageBuilder: (_, __, ___) => ChatBotScreen(),
+                transitionsBuilder: (_, animation, __, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
+              ),
+            );
+          },
+          backgroundColor: const Color(0xFF0078D7),
+          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(50),
+          ),
+          child: const Icon(
+            Icons.smart_toy_sharp,
+            color: Colors.white,
+            size: 30,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusItem(String title, String count, Color color) {
+    return Column(
+      children: [
+        Text(
+          count,
+          style: GoogleFonts.poppins(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: GoogleFonts.poppins(fontSize: 14, color: Colors.black87),
+        ),
+      ],
     );
   }
 }
