@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen>
                               children: [
                                 SizedBox(height: 50),
                                 Text(
-                                  "Hi, Shivam 👋",
+                                  "Hi, Mangesh 👋",
                                   style: GoogleFonts.poppins(
                                     color: Colors.white,
                                     fontSize: 20,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:super_x/View/Dashboard_Module/my_issue_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/notification_Screen.dart';
 import 'package:super_x/View/Dashboard_Module/profile_info_page.dart';
@@ -8,6 +11,7 @@ import 'package:super_x/View/Landing_Module/Landing_page.dart';
 
 class ProfileScreen extends StatefulWidget {
   bool isarrowback = false;
+
   ProfileScreen({super.key, required this.isarrowback});
 
   @override
@@ -18,6 +22,10 @@ class _ProfileScreenState extends State<ProfileScreen>
     with SingleTickerProviderStateMixin {
   bool isLoading = true;
 
+  String userName = "User";
+  String userEmail = "";
+  String userPhone = "";
+
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
 
@@ -25,22 +33,98 @@ class _ProfileScreenState extends State<ProfileScreen>
   void initState() {
     super.initState();
 
-    Future.delayed(const Duration(milliseconds: 600), () {
-      setState(() {
-        isLoading = false;
-      });
-    });
+    _loadUserProfile();
 
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeInOut,
     );
 
     _controller.forward();
+  }
+
+  // Fetch logged-in user's profile from Firebase
+  Future<void> _loadUserProfile() async {
+    try {
+      User? currentUser = FirebaseAuth.instance.currentUser;
+
+      if (currentUser == null) {
+        return;
+      }
+
+      DocumentSnapshot userDocument =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(currentUser.uid)
+              .get();
+
+      if (userDocument.exists) {
+        Map<String, dynamic> userData =
+            userDocument.data() as Map<String, dynamic>;
+
+        String firstName = userData['firstName'] ?? "";
+        String lastName = userData['lastName'] ?? "";
+
+        if (!mounted) return;
+
+        setState(() {
+          userName = "$firstName $lastName".trim();
+
+          if (userName.isEmpty) {
+            userName =
+                userData['userName'] ?? currentUser.displayName ?? "User";
+          }
+
+          userEmail = userData['email'] ?? currentUser.email ?? "";
+
+          userPhone = userData['phoneNumber'] ?? currentUser.phoneNumber ?? "";
+
+          isLoading = false;
+        });
+      } else {
+        if (!mounted) return;
+
+        setState(() {
+          userName = currentUser.displayName ?? "User";
+          userEmail = currentUser.email ?? "";
+          userPhone = currentUser.phoneNumber ?? "";
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error fetching profile: $e");
+
+      if (!mounted) return;
+
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  // Open profile information screen
+  void _openProfileInfo() {
+    UserProfile currentUser = UserProfile(
+      name: userName,
+      email: userEmail,
+      phone: userPhone,
+    );
+
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 600),
+        pageBuilder: (_, __, ___) => ProfileInfoPage(user: currentUser),
+        transitionsBuilder:
+            (_, animation, __, child) =>
+                FadeTransition(opacity: animation, child: child),
+      ),
+    );
   }
 
   @override
@@ -57,6 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       opacity: _fadeAnimation,
       child: Scaffold(
         backgroundColor: const Color(0xfff8fafc),
+
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 0.5,
@@ -70,30 +155,13 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
           centerTitle: true,
         ),
+
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
           child: Column(
             children: [
               GestureDetector(
-                onTap: () {
-                  UserProfile sampleUser = UserProfile(
-                    name: "Shivam Kolekar",
-                    email: "shivamkolekar8@gmail.com",
-                    phone: "+91 9876543210",
-                    profileImageUrl: "https://example.com/profiles/rahul.jpg",
-                  );
-                  Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      transitionDuration: const Duration(milliseconds: 600),
-                      pageBuilder:
-                          (_, __, ___) => ProfileInfoPage(user: sampleUser),
-                      transitionsBuilder:
-                          (_, animation, __, child) =>
-                              FadeTransition(opacity: animation, child: child),
-                    ),
-                  );
-                },
+                onTap: _openProfileInfo,
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -117,53 +185,42 @@ class _ProfileScreenState extends State<ProfileScreen>
                   ),
                 ),
               ),
+
               const SizedBox(height: 16),
+
               Text(
-                "Shivam Kolekar",
+                isLoading ? "Loading..." : userName,
                 style: GoogleFonts.poppins(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
                   color: Colors.blueGrey[800],
                 ),
               ),
+
               const SizedBox(height: 4),
+
               Text(
-                "shivamkolekar8@gmail.com",
+                userEmail,
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[600],
                   fontWeight: FontWeight.w400,
                 ),
               ),
+
               const SizedBox(height: 26),
+
               Divider(color: Colors.blueGrey[100], thickness: 1.2),
+
               const SizedBox(height: 16),
 
-              // 🔹 Profile Options
               ProfileOptionTile(
                 icon: Icons.edit_outlined,
                 title: "Edit Profile",
                 color: accentBlue,
-                onTap: () {
-                  UserProfile sampleUser = UserProfile(
-                    name: "Shivam Kolekar",
-                    email: "shivamkolekar8@gmail.com",
-                    phone: "+91 9876543210",
-                    profileImageUrl: "https://example.com/profiles/rahul.jpg",
-                  );
-                  Navigator.push(
-                    context,
-                    PageRouteBuilder(
-                      transitionDuration: const Duration(milliseconds: 600),
-                      pageBuilder:
-                          (_, __, ___) => ProfileInfoPage(user: sampleUser),
-                      transitionsBuilder:
-                          (_, animation, __, child) =>
-                              FadeTransition(opacity: animation, child: child),
-                    ),
-                  );
-                },
+                onTap: _openProfileInfo,
               ),
+
               ProfileOptionTile(
                 icon: Icons.insights_outlined,
                 title: "My Issues",
@@ -181,6 +238,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   );
                 },
               ),
+
               ProfileOptionTile(
                 icon: Icons.notifications_none_outlined,
                 title: "Notifications",
@@ -198,6 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   );
                 },
               ),
+
               ProfileOptionTile(
                 icon: Icons.logout_outlined,
                 title: "Logout",
@@ -230,6 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                               ),
                             ),
+
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.red.shade600,
@@ -242,9 +302,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 style: GoogleFonts.poppins(color: Colors.white),
                               ),
                               onPressed: () async {
+                                await FirebaseAuth.instance.signOut();
+
                                 SharedPreferences prefs =
                                     await SharedPreferences.getInstance();
+
                                 await prefs.clear();
+
+                                if (!context.mounted) return;
+
                                 Navigator.pushAndRemoveUntil(
                                   context,
                                   PageRouteBuilder(
@@ -269,6 +335,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   );
                 },
               ),
+
               const SizedBox(height: 10),
             ],
           ),

@@ -1,3 +1,4 @@
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,13 +16,122 @@ class OtpFillScreen extends StatefulWidget {
 
 class _OtpFillScreenState extends State<OtpFillScreen> {
   String verificationId = "";
-  @override
-  void initState() {
-    verificationId = widget.getotp;
-    super.initState();
-  }
 
   final TextEditingController _otpController = TextEditingController();
+
+  bool isloading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    verificationId = widget.getotp;
+  }
+
+  Future<void> verifyOTP() async {
+    String otp = _otpController.text.trim();
+
+    if (otp.isEmpty) {
+      ShowSnckbar().showSnackBar(
+        context,
+        "OTP is required",
+        bgcolor: Colors.red,
+      );
+      return;
+    } else if (!RegExp(r'^[0-9]{6}$').hasMatch(otp)) {
+      ShowSnckbar().showSnackBar(
+        context,
+        "Please enter a valid 6 digit OTP",
+        bgcolor: Colors.red,
+      );
+      return;
+    }
+
+    if (isloading) return;
+
+    setState(() {
+      isloading = true;
+    });
+
+    try {
+      PhoneAuthCredential phoneAuthCredential =
+          PhoneAuthProvider.credential(
+        verificationId: verificationId,
+        smsCode: otp,
+      );
+
+      UserCredential userCredential =
+          await FirebaseAuth.instance.signInWithCredential(
+        phoneAuthCredential,
+      );
+
+      if (userCredential.user != null && mounted) {
+        ShowSnckbar().showSnackBar(
+          context,
+          "Phone Number Verified Successfully",
+          bgcolor: Colors.green,
+        );
+
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) {
+              return FloatingBottomNavigation();
+            },
+          ),
+          (route) {
+            return false;
+          },
+        );
+      }
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      if (error.code == "invalid-verification-code") {
+        ShowSnckbar().showSnackBar(
+          context,
+          "Invalid OTP. Please enter the correct OTP",
+          bgcolor: Colors.red,
+        );
+      } else if (error.code == "session-expired") {
+        ShowSnckbar().showSnackBar(
+          context,
+          "OTP has expired. Please request a new OTP",
+          bgcolor: Colors.red,
+        );
+      } else if (error.code == "invalid-verification-id") {
+        ShowSnckbar().showSnackBar(
+          context,
+          "Invalid verification session. Please request OTP again",
+          bgcolor: Colors.red,
+        );
+      } else {
+        ShowSnckbar().showSnackBar(
+          context,
+          error.message ?? "Something went wrong",
+          bgcolor: Colors.red,
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      ShowSnckbar().showSnackBar(
+        context,
+        "Something Went Wrong",
+        bgcolor: Colors.red,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isloading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _otpController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,10 +223,13 @@ class _OtpFillScreenState extends State<OtpFillScreen> {
                   ),
                   child: TextField(
                     controller: _otpController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(vertical: 18),
                       hintText: "Enter 6 Digit OTP",
                       border: InputBorder.none,
+                      counterText: "",
                       prefixIcon: const Icon(
                         Icons.mobile_friendly,
                         color: Colors.deepPurple,
@@ -128,44 +241,7 @@ class _OtpFillScreenState extends State<OtpFillScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 20, top: 20, left: 20),
                 child: GestureDetector(
-                  onTap: () async {
-                    if (_otpController.text.trim().isEmpty) {
-                      ShowSnckbar().showSnackBar(
-                        context,
-                        "Send OTP is required",
-                        bgcolor: Colors.red,
-                      );
-                    } else {
-                      try {
-                        PhoneAuthCredential phoneAuthCredential =
-                            await PhoneAuthProvider.credential(
-                              verificationId: verificationId,
-                              smsCode: _otpController.text.trim(),
-                            );
-                        await FirebaseAuth.instance
-                            .signInWithCredential(phoneAuthCredential)
-                            .then((route) {
-                              return Navigator.of(context).pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (context) {
-                                    return FloatingBottomNavigation();
-                                  },
-                                ),
-                                (route) {
-                                  return false;
-                                },
-                              );
-                            });
-                      } catch (error) {
-                        ShowSnckbar().showSnackBar(
-                          context,
-                          "Something Went Wrong",
-                          bgcolor: Colors.red,
-                        );
-                      }
-                    }
-                    setState(() {});
-                  },
+                  onTap: isloading ? null : verifyOTP,
                   child: Container(
                     height: 55,
                     alignment: Alignment.center,
@@ -185,14 +261,18 @@ class _OtpFillScreenState extends State<OtpFillScreen> {
                       ],
                       borderRadius: BorderRadius.circular(25),
                     ),
-                    child: Text(
-                      "Continue",
-                      style: GoogleFonts.poppins(
-                        color: const Color.fromARGB(255, 239, 236, 236),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: isloading
+                        ? const CircularProgressIndicator(
+                            color: Colors.white,
+                          )
+                        : Text(
+                            "Continue",
+                            style: GoogleFonts.poppins(
+                              color: const Color.fromARGB(255, 239, 236, 236),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                 ),
               ),

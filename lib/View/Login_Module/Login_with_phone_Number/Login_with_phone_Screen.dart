@@ -1,3 +1,4 @@
+
 import 'dart:developer';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +15,156 @@ class LoginWithPhone extends StatefulWidget {
 }
 
 class _LoginWithPhoneState extends State<LoginWithPhone> {
-  final TextEditingController _phonenumbercontroller = TextEditingController();
+  final TextEditingController _phonenumbercontroller =
+      TextEditingController();
 
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+
+  bool isloading = false;
+
+  Future<void> verifyPhoneNumber() async {
+    if (isloading) return;
+
+    String phonenumber = _phonenumbercontroller.text.trim();
+
+    if (phonenumber.isEmpty) {
+      ShowSnckbar().showSnackBar(
+        context,
+        "Phone Number is required",
+        bgcolor: Colors.red,
+      );
+      return;
+    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(phonenumber)) {
+      ShowSnckbar().showSnackBar(
+        context,
+        "Enter a valid 10 digit Phone Number",
+        bgcolor: Colors.red,
+      );
+      return;
+    }
+
+    setState(() {
+      isloading = true;
+    });
+
+    try {
+      await _firebaseAuth.verifyPhoneNumber(
+        phoneNumber: "+91$phonenumber",
+
+        // Automatically verifies the phone number when supported.
+        verificationCompleted: (PhoneAuthCredential phoneCredential) async {
+          try {
+            await _firebaseAuth.signInWithCredential(phoneCredential);
+
+            if (!mounted) return;
+
+            ShowSnckbar().showSnackBar(
+              context,
+              "Phone Number Verified Successfully",
+              bgcolor: Colors.green,
+            );
+          } on FirebaseAuthException catch (error) {
+            log("Automatic Verification Error: ${error.code}");
+          }
+        },
+
+        // Verification failed.
+        verificationFailed: (FirebaseAuthException error) {
+          log("Phone Verification Error: ${error.code}");
+
+          if (!mounted) return;
+
+          String message;
+
+          switch (error.code) {
+            case "invalid-phone-number":
+              message = "Invalid Phone Number";
+              break;
+
+            case "too-many-requests":
+              message = "Too many requests. Try again later.";
+              break;
+
+            case "quota-exceeded":
+              message = "SMS quota exceeded. Try again later.";
+              break;
+
+            case "app-not-authorized":
+              message = "This app is not authorized for phone verification.";
+              break;
+
+            default:
+              message = error.message ?? "Phone verification failed.";
+          }
+
+          ShowSnckbar().showSnackBar(
+            context,
+            message,
+            bgcolor: Colors.red,
+          );
+        },
+
+        // OTP successfully sent.
+        codeSent: (String verificationId, int? resendToken) {
+          if (!mounted) return;
+
+          ShowSnckbar().showSnackBar(
+            context,
+            "OTP Sent Successfully",
+            bgcolor: Colors.green,
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return OtpFillScreen(getotp: verificationId);
+              },
+            ),
+          );
+        },
+
+        // OTP auto retrieval timeout.
+        codeAutoRetrievalTimeout: (String verificationId) {
+          log("OTP Auto Retrieval Timeout");
+        },
+
+        timeout: const Duration(seconds: 60),
+      );
+    } on FirebaseAuthException catch (error) {
+      log("Firebase Error: ${error.code}");
+
+      if (!mounted) return;
+
+      ShowSnckbar().showSnackBar(
+        context,
+        error.message ?? "Something went wrong.",
+        bgcolor: Colors.red,
+      );
+    } catch (error) {
+      log("Phone Login Error: $error");
+
+      if (!mounted) return;
+
+      ShowSnckbar().showSnackBar(
+        context,
+        "Something went wrong. Please try again.",
+        bgcolor: Colors.red,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isloading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _phonenumbercontroller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,9 +249,12 @@ class _LoginWithPhoneState extends State<LoginWithPhone> {
                   ),
                   child: TextField(
                     controller: _phonenumbercontroller,
+                    keyboardType: TextInputType.phone,
+                    maxLength: 10,
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(vertical: 18),
                       hintText: "Enter Phone Number",
+                      counterText: "",
                       border: InputBorder.none,
                       prefixIcon: const Icon(
                         Icons.mobile_friendly,
@@ -116,44 +267,7 @@ class _LoginWithPhoneState extends State<LoginWithPhone> {
               Padding(
                 padding: const EdgeInsets.only(right: 20, top: 20, left: 20),
                 child: GestureDetector(
-                  onTap: () async {
-                    String phonenumber = _phonenumbercontroller.text.trim();
-                    if (phonenumber.isEmpty) {
-                      ShowSnckbar().showSnackBar(
-                        context,
-                        "Phone Number is required",
-                        bgcolor: Colors.red,
-                      );
-                    } else if (phonenumber.length < 10) {
-                      ShowSnckbar().showSnackBar(
-                        context,
-                        "Phone Number must be 10 digits",
-                        bgcolor: Colors.red,
-                      );
-                    } else {
-                      try {
-                        await _firebaseAuth.verifyPhoneNumber(
-                          verificationCompleted: (phonecreadentioal) {},
-                          verificationFailed: (error) {},
-                          codeSent: (otp, token) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return OtpFillScreen(getotp: otp);
-                                },
-                              ),
-                            );
-                          },
-                          codeAutoRetrievalTimeout: (otp) {},
-                          phoneNumber: "+91$phonenumber",
-                        );
-                      } on FirebaseAuthException catch (error) {
-                        log("message id the ${error.code.toString()}");
-                      }
-                    }
-                    setState(() {});
-                  },
+                  onTap: isloading ? null : verifyPhoneNumber,
                   child: Container(
                     height: 55,
                     alignment: Alignment.center,
@@ -173,14 +287,36 @@ class _LoginWithPhoneState extends State<LoginWithPhone> {
                       ],
                       borderRadius: BorderRadius.circular(25),
                     ),
-                    child: Text(
-                      "Get OTP",
-                      style: GoogleFonts.poppins(
-                        color: const Color.fromARGB(255, 239, 236, 236),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: isloading
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                "Sending OTP...",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            "Get OTP",
+                            style: GoogleFonts.poppins(
+                              color: const Color.fromARGB(255, 239, 236, 236),
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                 ),
               ),

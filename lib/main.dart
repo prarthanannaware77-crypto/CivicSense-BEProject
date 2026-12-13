@@ -6,10 +6,10 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: FirebaseOptions(
-      apiKey: "AIzaSyCPXmz-aVxjqvqgmA4Tuf7xyEnC9lpU5Ks",
-      appId: "1:997037010645:android:55e933d3a29d65da7afc5c",
-      messagingSenderId: "997037010645",
-      projectId: "civic-issue-app-1e61d",
+      apiKey: "AIzaSyC5xpo_SUY0BYO7RUKRgbalzTB6pAdRQ-4",
+      appId: "1:492538418981:android:94cc3622902de393602ccc",
+      messagingSenderId: "492538418981",
+      projectId: "civic-connect-c6285",
     ),
   );
   runApp(const MainApp());

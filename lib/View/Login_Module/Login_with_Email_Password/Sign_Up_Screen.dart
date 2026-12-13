@@ -1,9 +1,9 @@
-import 'dart:developer';
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lottie/lottie.dart';
+
 import 'package:super_x/Controller/SignUp_Controller.dart';
 import 'package:super_x/Custom_Wdgets/Show_Snckbar.dart';
 
@@ -14,17 +14,29 @@ class SignUpScreen extends StatefulWidget {
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
-class _SignUpScreenState extends State<SignUpScreen>
-    with SingleTickerProviderStateMixin {
+class _SignUpScreenState extends State<SignUpScreen> {
   bool _isvisible = true;
   bool isLoading = false;
 
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _firstNameController = TextEditingController();
-  final TextEditingController _lastNameController = TextEditingController();
-  final TextEditingController _userNameController = TextEditingController();
-  final TextEditingController _phoneNumberController = TextEditingController();
+  final TextEditingController _emailController =
+      TextEditingController();
+
+  final TextEditingController _passwordController =
+      TextEditingController();
+
+  final TextEditingController _firstNameController =
+      TextEditingController();
+
+  final TextEditingController _lastNameController =
+      TextEditingController();
+
+  final TextEditingController _userNameController =
+      TextEditingController();
+
+  final TextEditingController _phoneNumberController =
+      TextEditingController();
+
+  final SignupController _signupController = SignupController();
 
   void clearcontroller() {
     _emailController.clear();
@@ -35,108 +47,112 @@ class _SignUpScreenState extends State<SignUpScreen>
     _phoneNumberController.clear();
   }
 
-  late final AnimationController _animationController;
+  // Email and Password Signup
+  Future<void> signinuuser() async {
+    if (isLoading) return;
 
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Duration(seconds: 2),
-    );
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty ||
+        _firstNameController.text.trim().isEmpty ||
+        _lastNameController.text.trim().isEmpty ||
+        _userNameController.text.trim().isEmpty ||
+        _phoneNumberController.text.trim().isEmpty) {
+      ShowSnckbar().showSnackBar(
+        context,
+        "All fields are required",
+        bgcolor: Colors.red,
+      );
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      Map<String, String> setdata = {
+        "firstName": _firstNameController.text.trim(),
+        "lastName": _lastNameController.text.trim(),
+        "userName": _userNameController.text.trim(),
+        "email": _emailController.text.trim(),
+        "phoneNumber": _phoneNumberController.text.trim(),
+        "password": _passwordController.text,
+      };
+
+      // Register user through SignupController.
+      await _signupController.setUserDataForSignup(setdata);
+
+      if (!mounted) return;
+
+      ShowSnckbar().showSnackBar(
+        context,
+        "Sign Up Successfully",
+        bgcolor: Colors.green,
+      );
+
+      clearcontroller();
+
+      Navigator.pop(context);
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (error.code) {
+        case "weak-password":
+          message = "The password provided is too weak.";
+          break;
+
+        case "email-already-in-use":
+          message = "The account already exists for that email.";
+          break;
+
+        case "invalid-email":
+          message = "The email address is badly formatted.";
+          break;
+
+        case "operation-not-allowed":
+          message = "Email/Password sign-up is not enabled.";
+          break;
+
+        default:
+          message = error.message ?? "Something went wrong.";
+      }
+
+      ShowSnckbar().showSnackBar(
+        context,
+        message,
+        bgcolor: Colors.red,
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ShowSnckbar().showSnackBar(
+        context,
+        "Something went wrong. Please try again.",
+        bgcolor: Colors.red,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _userNameController.dispose();
+    _phoneNumberController.dispose();
+
     super.dispose();
-    _animationController.dispose();
   }
 
-  void signinuuser() async {
-    isLoading = true;
-    if (_emailController.text.trim().isNotEmpty &&
-        _passwordController.text.trim().isNotEmpty &&
-        _firstNameController.text.trim().isNotEmpty &&
-        _lastNameController.text.trim().isNotEmpty &&
-        _userNameController.text.trim().isNotEmpty &&
-        _phoneNumberController.text.trim().isNotEmpty) {
-      try {
-        UserCredential userCredential = await _firebaseAuth
-            .createUserWithEmailAndPassword(
-              email: _emailController.text,
-              password: _passwordController.text,
-            );
-        log("UserCredential : ${userCredential.user!.uid}");
-        Map<String, String> setdata = {
-          "userid": userCredential.user!.uid,
-          "firstName": _firstNameController.text,
-          "lastName": _lastNameController.text,
-          "userName": _userNameController.text,
-          "email": _emailController.text,
-          "phoneNumber": _phoneNumberController.text,
-          "password": _passwordController.text,
-        };
-        await _firebaseFirestore.collection("sign_up").add(setdata);
-        SignupController().setUserDataForSignup(setdata);
-        ShowSnckbar().showSnackBar(
-          context,
-          "Sign UP Successfully",
-          bgcolor: Colors.green,
-        );
-      } on FirebaseAuthException catch (error) {
-        log("Error: $error");
-        if (error.code.toString() == "weak-password") {
-          ShowSnckbar().showSnackBar(
-            context,
-            "The password provided is too weak.",
-            bgcolor: Colors.red,
-          );
-        } else if (error.code.toString() == "email-already-in-use") {
-          ShowSnckbar().showSnackBar(
-            context,
-            "The account already exists for that email.",
-            bgcolor: Colors.red,
-          );
-        } else if (error.code.toString() == "invalid-email") {
-          ShowSnckbar().showSnackBar(
-            context,
-            "The email address is badly formatted.",
-            bgcolor: Colors.red,
-          );
-        } else if (error.code.toString() == "invalid-credential") {
-          ShowSnckbar().showSnackBar(
-            context,
-            "Invalid Credentials",
-            bgcolor: Colors.red,
-          );
-        } else {
-          ShowSnckbar().showSnackBar(
-            context,
-            "Something Went Wrong",
-            bgcolor: Colors.red,
-          );
-        }
-      } finally {
-        setState(() {
-          isLoading = false;
-          clearcontroller();
-        });
-      }
-    } else {
-      ShowSnckbar().showSnackBar(
-        context,
-        "This fields is required",
-        bgcolor: Colors.red,
-      );
-      setState(() {
-        isLoading = false;
-        clearcontroller();
-      });
-    }
-  }
-
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -147,18 +163,26 @@ class _SignUpScreenState extends State<SignUpScreen>
           width: MediaQuery.of(context).size.width,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xfff8f9fa), Color(0xffe6f0ff)],
+              colors: [
+                Color(0xfff8f9fa),
+                Color(0xffe6f0ff),
+              ],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
           ),
           child: Column(
             children: [
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
+
+              // Back Button
               Row(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 20, top: 40),
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      top: 40,
+                    ),
                     child: GestureDetector(
                       onTap: () {
                         Navigator.pop(context);
@@ -168,28 +192,40 @@ class _SignUpScreenState extends State<SignUpScreen>
                         width: 50,
                         decoration: BoxDecoration(
                           color: Colors.black12,
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius:
+                              BorderRadius.circular(22),
                         ),
-                        child: Icon(Icons.arrow_back_ios_new),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
+
+              // Lottie Animation
               Row(
                 children: [
                   SizedBox(
                     height: 100,
                     width: MediaQuery.of(context).size.width,
-                    child: Lottie.asset("assets/Lottie_Animation/sign in.json"),
+                    child: Lottie.asset(
+                      "assets/Lottie_Animation/sign in.json",
+                    ),
                   ),
                 ],
               ),
+
+              // Heading
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 20, top: 20),
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      top: 20,
+                    ),
                     child: Text(
                       "Welcome Back 👋",
                       style: GoogleFonts.poppins(
@@ -201,11 +237,15 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ],
               ),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 20, top: 5),
+                    padding: const EdgeInsets.only(
+                      left: 20,
+                      top: 5,
+                    ),
                     child: Text(
                       "Let's create your account",
                       style: GoogleFonts.poppins(
@@ -217,39 +257,51 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ],
               ),
+
+              // First Name and Last Name
               Padding(
-                padding: const EdgeInsets.only(left: 18, top: 40, right: 18),
+                padding: const EdgeInsets.only(
+                  left: 18,
+                  top: 40,
+                  right: 18,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
                   children: [
                     SizedBox(
                       height: 60,
                       width: 176,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 10, right: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                        ),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 400),
+                          duration:
+                              const Duration(milliseconds: 400),
                           curve: Curves.easeInOut,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
+                            borderRadius:
+                                BorderRadius.circular(25),
+                            boxShadow: const [
                               BoxShadow(
                                 color: Colors.black12,
                                 blurRadius: 6,
-                                offset: const Offset(0, 3),
+                                offset: Offset(0, 3),
                               ),
                             ],
                           ),
                           child: TextField(
                             controller: _firstNameController,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(
+                            decoration: const InputDecoration(
+                              contentPadding:
+                                  EdgeInsets.symmetric(
                                 vertical: 18,
                               ),
                               hintText: "First Name",
                               border: InputBorder.none,
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.person,
                                 color: Colors.deepPurple,
                               ),
@@ -258,34 +310,40 @@ class _SignUpScreenState extends State<SignUpScreen>
                         ),
                       ),
                     ),
+
                     SizedBox(
                       height: 60,
                       width: 176,
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 10, right: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                        ),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 400),
+                          duration:
+                              const Duration(milliseconds: 400),
                           curve: Curves.easeInOut,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
+                            borderRadius:
+                                BorderRadius.circular(25),
+                            boxShadow: const [
                               BoxShadow(
                                 color: Colors.black12,
                                 blurRadius: 6,
-                                offset: const Offset(0, 3),
+                                offset: Offset(0, 3),
                               ),
                             ],
                           ),
                           child: TextField(
                             controller: _lastNameController,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(
+                            decoration: const InputDecoration(
+                              contentPadding:
+                                  EdgeInsets.symmetric(
                                 vertical: 18,
                               ),
                               hintText: "Last Name",
                               border: InputBorder.none,
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.person,
                                 color: Colors.deepPurple,
                               ),
@@ -297,7 +355,10 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ],
                 ),
               ),
-              SizedBox(height: 8),
+
+              const SizedBox(height: 8),
+
+              // Username Field
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 25,
@@ -309,21 +370,22 @@ class _SignUpScreenState extends State<SignUpScreen>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
                         blurRadius: 6,
-                        offset: const Offset(0, 3),
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
                   child: TextField(
                     controller: _userNameController,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                    decoration: const InputDecoration(
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 18),
                       hintText: "User Name",
                       border: InputBorder.none,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.person,
                         color: Colors.deepPurple,
                       ),
@@ -331,6 +393,8 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ),
               ),
+
+              // Email Field
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 25,
@@ -342,21 +406,23 @@ class _SignUpScreenState extends State<SignUpScreen>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
                         blurRadius: 6,
-                        offset: const Offset(0, 3),
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
                   child: TextField(
                     controller: _emailController,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 18),
                       hintText: "Email",
                       border: InputBorder.none,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.email_outlined,
                         color: Colors.deepPurple,
                       ),
@@ -364,6 +430,8 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ),
               ),
+
+              // Phone Number Field
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 25,
@@ -375,21 +443,23 @@ class _SignUpScreenState extends State<SignUpScreen>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
                         blurRadius: 6,
-                        offset: const Offset(0, 3),
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
                   child: TextField(
                     controller: _phoneNumberController,
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18),
-                      hintText: "Phone Nubmer",
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      contentPadding:
+                          EdgeInsets.symmetric(vertical: 18),
+                      hintText: "Phone Number",
                       border: InputBorder.none,
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.mobile_friendly,
                         color: Colors.deepPurple,
                       ),
@@ -397,6 +467,8 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ),
               ),
+
+              // Password Field
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 25,
@@ -408,11 +480,11 @@ class _SignUpScreenState extends State<SignUpScreen>
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
                         blurRadius: 6,
-                        offset: const Offset(0, 3),
+                        offset: Offset(0, 3),
                       ),
                     ],
                   ),
@@ -420,7 +492,8 @@ class _SignUpScreenState extends State<SignUpScreen>
                     controller: _passwordController,
                     obscureText: _isvisible,
                     decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                      contentPadding:
+                          const EdgeInsets.symmetric(vertical: 18),
                       hintText: "Password",
                       border: InputBorder.none,
                       prefixIcon: const Icon(
@@ -429,15 +502,14 @@ class _SignUpScreenState extends State<SignUpScreen>
                       ),
                       suffixIcon: IconButton(
                         onPressed: () {
-                          if (_isvisible) {
-                            _isvisible = false;
-                          } else {
-                            _isvisible = true;
-                          }
-                          setState(() {});
+                          setState(() {
+                            _isvisible = !_isvisible;
+                          });
                         },
                         icon: Icon(
-                          _isvisible ? Icons.visibility_off : Icons.visibility,
+                          _isvisible
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                           color: Colors.deepPurple,
                         ),
                       ),
@@ -445,24 +517,30 @@ class _SignUpScreenState extends State<SignUpScreen>
                   ),
                 ),
               ),
+
+              // Create Account Button
               Padding(
-                padding: const EdgeInsets.only(right: 20, top: 28, left: 20),
+                padding: const EdgeInsets.only(
+                  right: 20,
+                  top: 28,
+                  left: 20,
+                ),
                 child: GestureDetector(
-                  onTap: () async {
-                    signinuuser();
-                    setState(() {});
-                  },
+                  onTap: isLoading ? null : signinuuser,
                   child: Container(
                     height: 55,
                     alignment: Alignment.center,
                     width: MediaQuery.of(context).size.width,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1379CD), Color(0xFF3B82F6)],
+                        colors: [
+                          Color(0xFF1379CD),
+                          Color(0xFF3B82F6),
+                        ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
                           blurRadius: 5,
@@ -471,42 +549,42 @@ class _SignUpScreenState extends State<SignUpScreen>
                       ],
                       borderRadius: BorderRadius.circular(25),
                     ),
-                    child:
-                        isLoading
-                            ? Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.5,
-                                  ),
+                    child: isLoading
+                        ? Row(
+                            mainAxisAlignment:
+                                MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
                                 ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  "Creating...Account",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
-                            )
-                            : Text(
-                              "Create Account",
-                              style: GoogleFonts.poppins(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
                               ),
+                              const SizedBox(width: 12),
+                              Text(
+                                "Creating...Account",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            "Create Account",
+                            style: GoogleFonts.poppins(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
                             ),
+                          ),
                   ),
                 ),
               ),
 
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
             ],
           ),
         ),

@@ -1,4 +1,5 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupController {
   String firstName = "";
@@ -6,49 +7,63 @@ class SignupController {
   String userName = "";
   String email = "";
   String phoneNumber = "";
-  String password = "";
 
-  Future setUserDataForSignup(Map<String, String> setData) async {
-    final SharedPreferences setsharedPreferencesforsignup =
-        await SharedPreferences.getInstance();
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  final FirebaseFirestore _firebaseFirestore = FirebaseFirestore.instance;
 
-    await setsharedPreferencesforsignup.setString(
-      "firstName",
-      setData['firstName'] ?? "",
-    );
-    await setsharedPreferencesforsignup.setString(
-      "lastName",
-      setData['lastName'] ?? "",
-    );
-    await setsharedPreferencesforsignup.setString(
-      "userName",
-      setData['userName'] ?? "",
-    );
-    await setsharedPreferencesforsignup.setString(
-      "email",
-      setData['email'] ?? "",
-    );
-    await setsharedPreferencesforsignup.setString(
-      "phoneNumber",
-      setData['phoneNumber'] ?? "",
-    );
-    await setsharedPreferencesforsignup.setString(
-      "password",
-      setData['password'] ?? "",
-    );
+  Future<bool> setUserDataForSignup(Map<String, String> setData) async {
+    try {
+      firstName = setData['firstName']?.trim() ?? "";
+      lastName = setData['lastName']?.trim() ?? "";
+      userName = setData['userName']?.trim() ?? "";
+      email = setData['email']?.trim() ?? "";
+      phoneNumber = setData['phoneNumber']?.trim() ?? "";
+
+      String password = setData['password'] ?? "";
+
+      // Step 1: Create account in Firebase Authentication.
+      UserCredential userCredential = await _firebaseAuth
+          .createUserWithEmailAndPassword(email: email, password: password);
+
+      String userID = userCredential.user!.uid;
+
+      // Step 2: Store profile information in Firestore.
+      await _firebaseFirestore.collection('users').doc(userID).set({
+        "userID": userID,
+        "firstName": firstName,
+        "lastName": lastName,
+        "userName": userName,
+        "email": email,
+        "phoneNumber": phoneNumber,
+        "role": "user",
+        "createdAt": FieldValue.serverTimestamp(),
+      });
+
+      return true;
+    } on FirebaseAuthException {
+      rethrow;
+    } catch (e) {
+      print("Registration Error: $e");
+      rethrow;
+    }
   }
 
-  Future getUserDataForSignup() async {
-    final SharedPreferences getsharedPreferencesforsignup =
-        await SharedPreferences.getInstance();
+  Future<void> getUserDataForSignup() async {
+    User? user = _firebaseAuth.currentUser;
 
-    firstName =
-        await getsharedPreferencesforsignup.getString("firstName") ?? "";
-    lastName = await getsharedPreferencesforsignup.getString("lastName") ?? "";
-    userName = await getsharedPreferencesforsignup.getString("userName") ?? "";
-    email = await getsharedPreferencesforsignup.getString("email") ?? "";
-    phoneNumber =
-        await getsharedPreferencesforsignup.getString("phoneNumber") ?? "";
-    password = await getsharedPreferencesforsignup.getString("password") ?? "";
+    if (user == null) return;
+
+    DocumentSnapshot userData =
+        await _firebaseFirestore.collection('users').doc(user.uid).get();
+
+    if (userData.exists) {
+      Map<String, dynamic> data = userData.data() as Map<String, dynamic>;
+
+      firstName = data['firstName'] ?? "";
+      lastName = data['lastName'] ?? "";
+      userName = data['userName'] ?? "";
+      email = data['email'] ?? "";
+      phoneNumber = data['phoneNumber'] ?? "";
+    }
   }
 }
